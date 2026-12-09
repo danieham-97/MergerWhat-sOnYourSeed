@@ -1,0 +1,762 @@
+{
+  "matches": {
+    "352-840": {
+      "cpnName": "Aproach 2.08 SC",
+      "formula": [
+        [
+          "129200",
+          22.5
+        ]
+      ]
+    },
+    "7969-197": {
+      "cpnName": "Endura 0.7 DF",
+      "formula": [
+        [
+          "128008",
+          70.0
+        ]
+      ]
+    },
+    "352-834": {
+      "cpnName": "Fontelis 1.67 SC",
+      "formula": [
+        [
+          "090112",
+          20.4
+        ]
+      ]
+    },
+    "7969-186": {
+      "cpnName": "Headline 2.09 EC/SC",
+      "formula": [
+        [
+          "099100",
+          23.6
+        ]
+      ]
+    },
+    "7969-311": {
+      "cpnName": "Priaxor 4.17 SC",
+      "formula": [
+        [
+          "099100",
+          28.58
+        ],
+        [
+          "138009",
+          14.33
+        ]
+      ]
+    },
+    "7969-199": {
+      "cpnName": "Pristine 0.38 WG",
+      "formula": [
+        [
+          "099100",
+          12.8
+        ],
+        [
+          "128008",
+          25.2
+        ]
+      ]
+    },
+    "7969-409": {
+      "cpnName": "Veltyma 3.34 SC",
+      "formula": [
+        [
+          "099100",
+          17.56
+        ],
+        [
+          "122000",
+          17.56
+        ]
+      ]
+    },
+    "279-3642": {
+      "cpnName": "Adastrio 4.0 SC",
+      "formula": [
+        [
+          "128810",
+          15.7
+        ],
+        [
+          "128940",
+          15.7
+        ],
+        [
+          "138008",
+          10.5
+        ]
+      ]
+    },
+    "10163-332": {
+      "cpnName": "Affiance 1.5 SC",
+      "formula": [
+        [
+          "120603",
+          7.48
+        ],
+        [
+          "128810",
+          9.35
+        ]
+      ]
+    },
+    "352-883": {
+      "cpnName": "Aproach Prima 2.34 SC",
+      "formula": [
+        [
+          "128993",
+          7.17
+        ],
+        [
+          "129200",
+          17.94
+        ]
+      ]
+    },
+    "264-1055": {
+      "cpnName": "Delaro 325 SC",
+      "formula": [
+        [
+          "113961",
+          16.0
+        ],
+        [
+          "129112",
+          13.7
+        ]
+      ]
+    },
+    "264-1207": {
+      "cpnName": "Delaro Complete 3.83 SC",
+      "formula": [
+        [
+          "080302",
+          10.9
+        ],
+        [
+          "113961",
+          14.9
+        ],
+        [
+          "129112",
+          13.1
+        ]
+      ]
+    },
+    "10163-397": {
+      "cpnName": "Domark 230 ME, multiple generics",
+      "formula": [
+        [
+          "120603",
+          20.5
+        ]
+      ]
+    },
+    "264-752": {
+      "cpnName": "Folicur 3.6 F, multiple generics",
+      "formula": [
+        [
+          "128997",
+          38.7
+        ]
+      ]
+    },
+    "70506-433": {
+      "cpnName": "Fortix 3.22 SC",
+      "formula": [
+        [
+          "028869",
+          14.84
+        ],
+        [
+          "128940",
+          19.3
+        ]
+      ]
+    },
+    "7969-291": {
+      "cpnName": "Headline AMP 1.68 SC",
+      "formula": [
+        [
+          "099100",
+          13.64
+        ],
+        [
+          "125619",
+          5.14
+        ]
+      ]
+    },
+    "279-3603": {
+      "cpnName": "Lucento 4.17 SC",
+      "formula": [
+        [
+          "128400",
+          15.55
+        ],
+        [
+          "128940",
+          26.47
+        ]
+      ]
+    },
+    "100-1605": {
+      "cpnName": "Miravis Neo 2.5 SE",
+      "formula": [
+        [
+          "090110",
+          7.0
+        ],
+        [
+          "122101",
+          11.6
+        ],
+        [
+          "128810",
+          9.3
+        ]
+      ]
+    },
+    "279-3620": {
+      "cpnName": "Preemptor 3.22 SC",
+      "formula": [
+        [
+          "028869",
+          14.84
+        ],
+        [
+          "128940",
+          19.3
+        ]
+      ]
+    },
+    "264-825": {
+      "cpnName": "Proline 480 SC",
+      "formula": [
+        [
+          "113961",
+          41.0
+        ]
+      ]
+    },
+    "100-1324": {
+      "cpnName": "Quilt Xcel 2.2 SE, multiple generics",
+      "formula": [
+        [
+          "122101",
+          11.7
+        ],
+        [
+          "128810",
+          13.5
+        ]
+      ]
+    },
+    "7969-406": {
+      "cpnName": "Revytek 3.33 SC",
+      "formula": [
+        [
+          "099100",
+          15.49
+        ],
+        [
+          "122000",
+          11.61
+        ],
+        [
+          "138009",
+          7.74
+        ]
+      ]
+    },
+    "264-1093": {
+      "cpnName": "Stratego YLD 4.18 SC",
+      "formula": [
+        [
+          "113961",
+          10.8
+        ],
+        [
+          "129112",
+          32.3
+        ]
+      ]
+    },
+    "100-617": {
+      "cpnName": "Tilt 3.6 EC, multiple generics",
+      "formula": [
+        [
+          "122101",
+          41.8
+        ]
+      ]
+    },
+    "279-3596": {
+      "cpnName": "Topguard EQ 4.29 SC",
+      "formula": [
+        [
+          "128810",
+          25.3
+        ],
+        [
+          "128940",
+          18.63
+        ]
+      ]
+    },
+    "100-1613": {
+      "cpnName": "Trivapro 2.21 SE",
+      "formula": [
+        [
+          "122101",
+          11.9
+        ],
+        [
+          "122305",
+          2.9
+        ],
+        [
+          "128810",
+          10.5
+        ]
+      ]
+    },
+    "100-1226": {
+      "cpnName": "Alto 100SL",
+      "formula": [
+        [
+          "128993",
+          8.9
+        ]
+      ]
+    },
+    "70506-396": {
+      "cpnName": "Evito 480 SC",
+      "formula": [
+        [
+          "028869",
+          40.3
+        ]
+      ]
+    },
+    "59639-230": {
+      "cpnName": "Excalia 2.84 SC",
+      "formula": [
+        [
+          "090114",
+          31.25
+        ]
+      ]
+    },
+    "100-1602": {
+      "cpnName": "Miravis Top 1.67 SC",
+      "formula": [
+        [
+          "090110",
+          6.9
+        ],
+        [
+          "128847",
+          11.5
+        ]
+      ]
+    },
+    "264-1084": {
+      "cpnName": "Propulse 3.34 SC",
+      "formula": [
+        [
+          "080302",
+          17.4
+        ],
+        [
+          "113961",
+          17.4
+        ]
+      ]
+    },
+    "100-1313": {
+      "cpnName": "Quadris Top 2.72 SC",
+      "formula": [
+        [
+          "128810",
+          18.2
+        ],
+        [
+          "128847",
+          11.4
+        ]
+      ]
+    },
+    "100-1554": {
+      "cpnName": "Quadris Top SBX 3.76 SC",
+      "formula": [
+        [
+          "128810",
+          19.8
+        ],
+        [
+          "128847",
+          19.8
+        ]
+      ]
+    },
+    "100-1178": {
+      "cpnName": "Quilt 1.66 SC, multiple generics",
+      "formula": [
+        [
+          "122101",
+          11.7
+        ],
+        [
+          "128810",
+          7.0
+        ]
+      ]
+    },
+    "7969-503": {
+      "cpnName": "Revylok 3.33 SC",
+      "formula": [
+        [
+          "122000",
+          26.04
+        ],
+        [
+          "138009",
+          8.68
+        ]
+      ]
+    },
+    "279-3557": {
+      "cpnName": "Topguard 1.04 SC",
+      "formula": [
+        [
+          "128940",
+          11.8
+        ]
+      ]
+    },
+    "7969-508": {
+      "cpnName": "Zorina",
+      "formula": [
+        [
+          "122000",
+          9.0
+        ],
+        [
+          "128008",
+          18.0
+        ]
+      ]
+    },
+    "264-849": {
+      "cpnName": "Absolute Maxx SC",
+      "formula": [
+        [
+          "128997",
+          22.63
+        ],
+        [
+          "129112",
+          22.63
+        ]
+      ]
+    },
+    "7969-246": {
+      "cpnName": "Caramba 0.75 SL",
+      "formula": [
+        [
+          "125619",
+          8.6
+        ]
+      ]
+    },
+    "100-1645": {
+      "cpnName": "Miravis Ace SE",
+      "formula": [
+        [
+          "090110",
+          13.7
+        ],
+        [
+          "122101",
+          11.4
+        ]
+      ]
+    },
+    "7969-380": {
+      "cpnName": "Nexicor EC",
+      "formula": [
+        [
+          "099100",
+          18.76
+        ],
+        [
+          "122101",
+          11.73
+        ],
+        [
+          "138009",
+          2.81
+        ]
+      ]
+    },
+    "264-862": {
+      "cpnName": "Prosaro 421 SC",
+      "formula": [
+        [
+          "113961",
+          19.0
+        ],
+        [
+          "128997",
+          19.0
+        ]
+      ]
+    },
+    "264-1209": {
+      "cpnName": "Prosaro Pro SC",
+      "formula": [
+        [
+          "080302",
+          8.7
+        ],
+        [
+          "113961",
+          17.39
+        ],
+        [
+          "128997",
+          8.7
+        ]
+      ]
+    },
+    "7969-473": {
+      "cpnName": "Sphaerex",
+      "formula": [
+        [
+          "113961",
+          18.19
+        ],
+        [
+          "125619",
+          10.91
+        ]
+      ]
+    }
+  },
+  "labels": {
+    "7969-197": {
+      "file": "007969-00197-20221108.pdf",
+      "page": 42,
+      "crop": "Soybean",
+      "disease": "White mold",
+      "note": "The soybean row excludes California. See the restrictions on this page.",
+      "reviewed": "2026-12-09",
+      "stateNotes": {
+        "CA": "Reviewed label excludes California for this soybean use."
+      }
+    },
+    "352-840": {
+      "file": "000352-00840-20240327.pdf",
+      "page": 29,
+      "crop": "Soybean",
+      "disease": "White mold",
+      "note": "The Sclerotinia stem rot row includes specific application timing. See the continuation on PDF page 30.",
+      "reviewed": "2026-12-09"
+    },
+    "264-1084": {
+      "file": "000264-01084-20221207.pdf",
+      "page": 29,
+      "crop": "Soybean",
+      "disease": "White mold",
+      "note": "See footnote 1 and the California supplemental-label condition on PDF page 30. That page also lists New York aerial restrictions.",
+      "reviewed": "2026-12-09",
+      "stateNotes": {
+        "CA": "The reviewed label requires a separate supplemental label for California. Use unverified.",
+        "NY": "The reviewed label lists county-specific aerial restrictions in New York. Verify location and method."
+      }
+    }
+  },
+  "study": {
+    "title": "Eight-state soybean white mold trial synthesis",
+    "states": [
+      "IL",
+      "IN",
+      "IA",
+      "MI",
+      "MN",
+      "ND",
+      "OH",
+      "WI"
+    ],
+    "years": "2017–2024",
+    "siteYears": 32,
+    "url": "https://cropprotectionnetwork.org/publications/pesticide-impact-on-white-mold-sclerotinia-stem-rot-and-soybean-yield",
+    "paper": "https://doi.org/10.1094/PHYTOFR-07-25-0068-R",
+    "programs": [
+      {
+        "name": "Cobra R1",
+        "yieldDelta": -1.18,
+        "dixDelta": -7.84,
+        "registrations": []
+      },
+      {
+        "name": "Cobra V4/V5",
+        "yieldDelta": 2.96,
+        "dixDelta": -6.31,
+        "registrations": []
+      },
+      {
+        "name": "Delaro Complete R3",
+        "yieldDelta": 4.15,
+        "dixDelta": -7.14,
+        "registrations": [
+          "264-1207"
+        ]
+      },
+      {
+        "name": "Endura R1 fb R3",
+        "yieldDelta": 5.64,
+        "dixDelta": -18.65,
+        "registrations": [
+          "7969-197"
+        ]
+      },
+      {
+        "name": "Endura R3",
+        "yieldDelta": 3.29,
+        "dixDelta": -13.18,
+        "registrations": [
+          "7969-197"
+        ]
+      },
+      {
+        "name": "Heads Up SDTRT",
+        "yieldDelta": -0.27,
+        "dixDelta": 1.95,
+        "registrations": []
+      },
+      {
+        "name": "Omega R1 fb R3",
+        "yieldDelta": 1.14,
+        "dixDelta": -6.09,
+        "registrations": []
+      },
+      {
+        "name": "Omega R1 fb Miravis Neo R3",
+        "yieldDelta": 0.67,
+        "dixDelta": -10.06,
+        "registrations": [
+          "100-1605"
+        ]
+      },
+      {
+        "name": "Omega R3",
+        "yieldDelta": 2.0,
+        "dixDelta": -8.52,
+        "registrations": []
+      },
+      {
+        "name": "Omega Sporecaster",
+        "yieldDelta": 4.58,
+        "dixDelta": -12.82,
+        "registrations": []
+      },
+      {
+        "name": "Miravis Neo R3",
+        "yieldDelta": 2.02,
+        "dixDelta": -2.9,
+        "registrations": [
+          "100-1605"
+        ]
+      }
+    ]
+  },
+  "localTrials": [
+    {
+      "crop": "Soybean",
+      "disease": "White mold",
+      "states": [
+        "ND"
+      ],
+      "location": "Carrington, North Dakota",
+      "years": "2022–2024",
+      "name": "NDSU comparison of Propulse and Endura",
+      "ids": [
+        "264-1084",
+        "7969-197"
+      ],
+      "url": "https://www.ndsu.edu/agriculture/sites/default/files/2025-03/2025%20Soybean%20PROPULSE%20White%20Mold%20Fungicide%20Efficacy%20DETAIL.pdf#page=2"
+    },
+    {
+      "states": [
+        "AZ"
+      ],
+      "crop": "Lettuce",
+      "disease": "Sclerotinia drop",
+      "location": "Yuma, Arizona",
+      "years": "2023–2024",
+      "name": "University of Arizona lettuce drop fungicide trial",
+      "url": "https://acis.cals.arizona.edu/agricultural-ipm/vegetables/vipm-archive/vipm-plant-view/2023-2024-sclerotinia-drop-of-lettuce-fungicide-trial",
+      "summary": "Trial report and treatment comparisons for desert lettuce.",
+      "ids": []
+    },
+    {
+      "states": [
+        "NY"
+      ],
+      "crop": "Cucurbits",
+      "disease": "Powdery mildew",
+      "location": "Long Island, New York",
+      "years": "2020",
+      "name": "Cornell cucurbit powdery mildew field evaluation",
+      "url": "https://www.vegetables.cornell.edu/pest-management/disease-factsheets/cucurbit-powdery-mildew/",
+      "summary": "Cornell identifies Proline as the strongest performer in its 2020 Long Island evaluation.",
+      "ids": []
+    },
+    {
+      "states": [
+        "NC"
+      ],
+      "crop": "Soybean",
+      "disease": "",
+      "location": "19 environments in North Carolina",
+      "years": "2013–2018",
+      "name": "NC State soybean foliar treatment trials",
+      "url": "https://content.ces.ncsu.edu/how-have-foliar-treatments-affected-soybean-yield-in-north-carolina-trials",
+      "summary": "Across 19 environments, fungicide treatments averaged 2 bu/ac above untreated plots. Individual environments varied. This is a pooled yield result.",
+      "ids": []
+    },
+    {
+      "states": [
+        "ME"
+      ],
+      "crop": "Blueberry",
+      "disease": "Spotted-wing drosophila",
+      "location": "Deblois, Maine",
+      "years": "2024",
+      "name": "Maine blueberry insecticide field trial",
+      "url": "https://doi.org/10.1093/amt/tsaf089",
+      "summary": "Field comparison of spinetoram and cyclaniliprole programs for spotted-wing drosophila.",
+      "ids": []
+    },
+    {
+      "states": [
+        "MI"
+      ],
+      "crop": "Blueberry",
+      "disease": "Spotted-wing drosophila",
+      "location": "Fennville, Michigan",
+      "years": "2014",
+      "name": "Michigan blueberry insecticide field trial",
+      "url": "https://doi.org/10.1093/amt/tsv027",
+      "summary": "Field evaluation of spotted-wing drosophila treatments in a mature blueberry planting.",
+      "ids": []
+    }
+  ]
+}

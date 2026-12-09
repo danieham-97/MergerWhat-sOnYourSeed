@@ -1,0 +1,20 @@
+{
+  "apprilCreated": "2026-09-21",
+  "catalogSha256": "1dd1431428d421cf71f80b2bc156ee0e02157e8df40f3b0b31be41415e4e2b03",
+  "changes": {
+    "added": 0,
+    "changed": 0,
+    "removed": 0
+  },
+  "fingerprints": {
+    "PPIS-XML.zip": "a4f217e976ddd1ea13b032e259d7ac5dad8437572d7c08ccef560e8cbf14acc8",
+    "appril.xlsx": "c8ae0c3f1d683914689d3b4e08904b4c617735b19120dc819412a70b652258bb",
+    "chemname.zip": "b99019bb974f837f8896e0694bd2bf4c1a1712cda4bc06dc3716295ab0eb626b",
+    "dist.zip": "3ea3dd56688e9b0950f2ee19fb2336a86c0d73372e2cff128587d782a87179bb",
+    "form24c.zip": "1a9dab45a93221390957ff2858024f303d203eeb3906620d033519fab2fa92bc",
+    "formula.zip": "c5955d35600b1967a017360feb2674cbfb41571d9a7d9305ec086cbbfc53b05f",
+    "sitename.zip": "04d220dcbc9869cbbbd1f4cbf1a3c33b895ac1b37de83dc05e85d1222b34dceb"
+  },
+  "lastChecked": "2026-12-09",
+  "ppisPublished": "2026-12-07"
+}

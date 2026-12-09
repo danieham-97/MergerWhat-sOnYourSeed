@@ -1,0 +1,94 @@
+name: Refresh and publish finder
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 14 * * 3'
+  workflow_dispatch:
+    inputs:
+      reviewed:
+        description: 'Allow an unusually large data change after reviewing the source'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: finder-publication
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/requirements.txt
+      - name: Check each collection and retain previous files on a rejected source
+        env:
+          REVIEWED_CHANGE: ${{ inputs.reviewed || false }}
+        run: |
+          failed=0
+          for collection in refresh_epa foliar extension handbooks trials; do
+            args=()
+            if [[ "$collection" == refresh_epa && "$REVIEWED_CHANGE" == true ]]; then args+=(--reviewed); fi
+            log="$RUNNER_TEMP/$collection.log"
+            if python -u "scripts/$collection.py" "${args[@]}" > "$log" 2>&1; then
+              echo "- $collection checked successfully" >> "$GITHUB_STEP_SUMMARY"
+            else
+              failed=1
+              case "$collection" in
+                refresh_epa) git restore data/epa-status.json data/registrations.gz ;;
+                foliar) git restore index.html ;;
+                extension) git restore data/extension.json ;;
+                trials) git restore data/trials.json ;;
+                handbooks) echo "Successful chapter checks are retained per publisher." ;;
+              esac
+              echo "::error::$collection requires review. Its previous publication was retained."
+              echo "- $collection requires review. See the source log." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            tail -n 9 "$log"
+          done
+          python scripts/validate.py
+          git add data/ index.html
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions\[bot\] -c user.email=41898282+github-actions\[bot\]@users.noreply.github.com commit -m "Refresh validated finder sources"
+            git push origin HEAD:main
+          fi
+          exit "$failed"
+  package:
+    needs: refresh
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: |
+          python scripts/validate.py
+          mkdir public
+          cp -r index.html assets data seed public/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+  deploy:
+    needs: package
+    if: always() && needs.package.result == 'success' && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified files
+        id: deployment
+        uses: actions/deploy-pages@v4

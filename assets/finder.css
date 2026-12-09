@@ -146,3 +146,20 @@ input[type=checkbox] {accent-color: var(--forest)}
 @media (min-width: 701px) {
   .reg-table thead th:first-child {white-space: nowrap; width: 78px}
 }
+
+.state-field {margin-bottom:12px}
+.state-field label,.research-controls label {display:block;font-size:.87rem;font-weight:700;margin-bottom:5px}
+.state-field select,.evidence-pickers select {width:100%;min-height:42px;color:var(--ink);background:white;border:1px solid #899783;border-radius:6px;padding:7px}
+.state-links {font-size:.84rem}
+.state-links a {margin-right:9px}
+.coverage-notice {margin:0 14px 12px;padding:8px 12px;border-left:3px solid #b3973d;background:#faf6e7;font-size:.86rem}
+.match-note {display:block;font-size:.8rem;color:var(--muted);margin-top:5px}
+.review-note {padding:9px 12px;background:#eef4e9;border-left:3px solid var(--forest);margin:8px 0}
+.evidence-pickers,.research-controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.evidence-pickers {grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.study-facts,.research-list {padding-left:20px}
+.study-facts li,.research-list li {margin:6px 0}
+#research-items {background:white;padding:8px 16px;border:1px solid var(--rule);border-radius:8px}
+.field-toggle {font:inherit;font-size:.8rem;color:var(--pine);background:white;border:1px solid var(--rule);border-radius:5px;padding:3px 7px}
+.field-toggle[aria-pressed=true] {background:var(--pine);color:white}
+@media(max-width:700px){.research-controls,.evidence-pickers{grid-template-columns:1fr}}
