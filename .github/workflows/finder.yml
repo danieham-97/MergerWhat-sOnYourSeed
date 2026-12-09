@@ -73,8 +73,7 @@ jobs:
           persist-credentials: false
       - run: |
           python scripts/validate.py
-          mkdir public
-          cp -r index.html assets data seed public/
+          python scripts/package_site.py public
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public

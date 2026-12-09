@@ -409,7 +409,12 @@ document.querySelectorAll('[data-start]').forEach(button => {
   });
 });
 async function getSiteFile(path) {
-  const response = await fetch(path);
+  const revision=document.documentElement.dataset.publication;
+  if (revision && /^assets\/finder\.(js|css)$/.test(path)) path=path.replace('finder.', 'finder.'+revision+'.');
+  if (revision && path==='index.html') path='index.'+revision+'.html';
+  const url=new URL(path, document.baseURI);
+  if (revision) url.searchParams.set('rev',revision);
+  const response = await fetch(url);
   if (!response.ok) throw new Error('Could not load ' + path);
   return response;
 }
@@ -599,7 +604,7 @@ function researchCollection(kind, match, regionPattern) {
       }
     }
     items.sort((a,b)=>a[0].localeCompare(b[0]));
-  } else if (t?.journals[kind]) {
+  } else if (t?.journals?.[kind]) {
     const journal=t.journals[kind];
     source=linkMarkup(journal.publisher,journal.name)+' · Crossref publication metadata checked '+esc(t.checked);
     scope='Years are publication years. State filtering matches an explicit state name in a title. Select all regions to search every title, including international publications. Read the paper for the site, trial year and results.';
