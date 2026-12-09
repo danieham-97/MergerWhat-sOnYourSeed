@@ -493,7 +493,7 @@ function evidenceFor(p,ctx) {
   if (!crop || !disease) return {text:'Choose a CPN crop and disease to see a rating.',note:''};
   if (!sources.reviewed) return {text:'Product evidence unavailable.',note:''};
   const formulation=linkedProduct(p);
-  const row=formulation && crop.products.find(r=>r.name===formulation);
+  const row=formulation && crop.products.find(r=>r.name===formulation && norm(r.ingredients)===norm(sources.reviewed.matches[p.id].cpnIngredients));
   const code=row?.ratings[ctx.disease];
   if (!code) return {text:'No published rating found for this exact registration in the linked CPN data.',note:''};
   return {text:code.split('-').map(k=>codes[k] || k).join(' to ')+' ('+code+') · '+row.name,
@@ -531,7 +531,7 @@ function studiesMarkup(ctx,p) {
     for (const m of measures) lines.push(esc(m.name)+' · estimated yield difference '+esc(m.yieldDelta)+' bu/ac and disease index difference '+esc(m.dixDelta)+' points versus untreated plots. See Table 3 for the treatment program and uncertainty.');
   }
   for (const trial of sources.reviewed.localTrials) {
-    if (trial.crop!==ctx.crop || (trial.disease && trial.disease!==contextName(ctx)) || (selectedState && !trial.states.includes(selectedState)) || (reg && !trial.ids.includes(reg))) continue;
+    if (trial.crop!==ctx.crop || (trial.disease && trial.disease!==contextName(ctx)) || (selectedState && !trial.states.includes(selectedState)) || (reg && (!trial.ids.includes(reg) || !linkedProduct(p)))) continue;
     lines.push(linkMarkup(trial.url,trial.name)+' · '+esc(trial.location)+' · '+esc(trial.years)+'. '+esc(trial.summary||''));
   }
   return lines.length?'<ul class="study-facts">'+lines.map(l=>'<li>'+l+'</li>').join('')+'</ul>':'';
@@ -566,7 +566,7 @@ function wireComparison() {
 function fieldSelectionButton(product) {
   const reg=regState.data && Object.keys(sources.reviewed?.matches||{}).find(id=>{
     const r=regState.byId.get(id);
-    return r && linkedProduct(r)===product.name;
+    return r && linkedProduct(r)===product.name && norm(product.ingredients)===norm(sources.reviewed.matches[id].cpnIngredients);
   });
   if (!reg) return null;
   const b=document.createElement('button');
@@ -577,20 +577,17 @@ function fieldSelectionButton(product) {
   b.onclick=()=>{if(setCompare(reg,!regState.selected.has(reg))){byId('field-selection').textContent='';render();}else byId('field-selection').textContent='Four products selected. Remove one to add another.';};
   return b;
 }
-function renderResearch() {
-  const kind=byId('research-type').value, query=norm(byId('research-query').value), region=sources.extension?.states[selectedState]||'';
+function researchCollection(kind, match, regionPattern) {
   const d=sources.extension, t=sources.trials, review=sources.reviewed;
   let items=[], source='', scope='';
-  const words=query.split(/\s+/).filter(Boolean);
-  const match=s=>words.every(w=>norm(s).includes(w));
   if (kind==='guides' && d) {
     source=linkMarkup(d.sources.ipm,'National IPM Database')+' · checked '+esc(d.checked);
     items=d.reports.filter(r=>(!selectedState||r.states.includes(selectedState)) && match([r.crop,r.title,r.kind,r.region].join(' ')))
-      .map(r=>[r.title,r.url,[r.kind,r.year||'Year not supplied',r.states.join(', '),r.crop].join(' · ')]);
+      .map(r=>[r.title,r.url,['National IPM Database',r.kind,r.year||'Year not supplied',r.states.join(', '),r.crop].join(' · ')]);
   } else if (kind==='partners' && d) {
     source=linkMarkup(d.sources.nifa,'USDA NIFA land-grant directory')+' · checked '+esc(d.checked);
     items=d.partners.filter(r=>(!selectedState||r.state===selectedState) && match(r.name+' '+r.kind+' '+(d.states[r.state]||'')))
-      .map(r=>[r.name,r.url,r.kind+' · '+(d.states[r.state]||r.state)]);
+      .map(r=>[r.name,r.url,'USDA NIFA · '+r.kind+' · '+(d.states[r.state]||r.state)]);
   } else if (kind==='handbooks' && sources.handbooks) {
     source='Regional Extension handbooks';
     scope='Each chapter links to the publisher. The date records when the finder checked that index.';
@@ -606,7 +603,7 @@ function renderResearch() {
     const journal=t.journals[kind];
     source=linkMarkup(journal.publisher,journal.name)+' · Crossref publication metadata checked '+esc(t.checked);
     scope='Years are publication years. State filtering matches an explicit state name in a title. Select all regions to search every title, including international publications. Read the paper for the site, trial year and results.';
-    items=journal.items.filter(([title])=>(!selectedState || (region && new RegExp('\\b'+region.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(title))) && match(title))
+    items=journal.items.filter(([title])=>(!selectedState || regionPattern?.test(title)) && match(title))
       .map(([title,year,doi])=>[title,'https://doi.org/'+doi,'Published '+year+' · '+journal.name]);
   } else if (kind==='studies' && review) {
     source='Reviewed field evidence · linked reports include trial years and locations';
@@ -616,8 +613,47 @@ function renderResearch() {
   } else {
     scope=sourceFailures.size?'This collection could not be loaded. Reload the page to retry.':'Loading the source collection…';
   }
-  byId('research-coverage').innerHTML=source+(scope?' '+esc(scope):'');
-  byId('research-count').textContent=number(items.length)+' matching records';
+  return {items, source, scope};
+}
+function renderResearch() {
+  const select=byId('research-type');
+  const all=select.value==='all';
+  const words=norm(byId('research-query').value).split(/\s+/).filter(Boolean);
+  const match=text=>words.every(word=>norm(text).includes(word));
+  const region=sources.extension?.states[selectedState];
+  const outside=new URL('https://extension.org/search_gcse/');
+  const outsideQuery=[byId('research-query').value.trim(),region].filter(Boolean).join(' ');
+  if (outsideQuery) outside.searchParams.set('q',outsideQuery);
+  byId('extension-web-search').href=outside.href;
+  const regionPattern=region ? new RegExp('\\b'+region+'\\b','i') : null;
+  const options=[...select.options].filter(option=>option.value!=='all' && (all || option.selected));
+  const groups=options.map(option=>({...researchCollection(option.value,match,regionPattern),option}));
+  let items=groups[0]?.items || [];
+  const summary=byId('research-breakdown');
+  summary.replaceChildren();
+  if (all) {
+    const shown=groups.filter(group=>group.items.length);
+    items=[];
+    const longest=Math.max(0,...shown.map(group=>group.items.length));
+    for (let i=0; i<longest; i++) {
+      for (const group of shown) if (group.items[i]) items.push(group.items[i]);
+    }
+    for (const group of shown) {
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='link-button';
+      button.textContent=group.option.text+' ('+number(group.items.length)+')';
+      button.onclick=()=>{select.value=group.option.value;researchPage=0;renderResearch();select.focus();};
+      summary.append(button);
+    }
+    const problem=groups.find(group=>!group.source);
+    byId('research-coverage').textContent=(problem?problem.scope+' ':'')+
+      'Journal matches use publication titles and years. A state in a title is a search clue. Reviewed field studies identify trial locations and field years.';
+  } else {
+    const {source,scope}=groups[0];
+    byId('research-coverage').innerHTML=source+(scope?' '+esc(scope):'');
+  }
+  byId('research-count').textContent=number(items.length)+(items.length===1?' matching record':' matching records');
   const pages=Math.max(1,Math.ceil(items.length/15));
   researchPage=Math.min(researchPage,pages-1);
   byId('research-items').innerHTML=items.length?'<ul class="research-list">'+items.slice(15*researchPage,15*(researchPage+1)).map(([title,url,info])=>'<li>'+linkMarkup(url,title)+'<span class="reg-small">'+esc(info)+'</span></li>').join('')+'</ul>':'<p>No matching indexed records. Try a broader location or another source collection.</p>';
@@ -628,7 +664,7 @@ byId('research-query').oninput=byId('research-type').onchange=()=>{researchPage=
 byId('research-prev').onclick=()=>{researchPage--;renderResearch();};
 byId('research-next').onclick=()=>{researchPage++;renderResearch();};
 byId('find-research').onclick=()=>{
-  byId('research-query').value=cropSelect.value;byId('research-type').value='guides';
+  byId('research-query').value=cropSelect.value;byId('research-type').value='all';
   researchPage=0;showView('research',true);renderResearch();
 };
 byId('switch-product').onclick=()=>{

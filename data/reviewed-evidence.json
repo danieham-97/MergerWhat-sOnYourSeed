@@ -7,7 +7,8 @@
           "129200",
           22.5
         ]
-      ]
+      ],
+      "cpnIngredients": "Picoxystrobin 22.5%"
     },
     "7969-197": {
       "cpnName": "Endura 0.7 DF",
@@ -16,7 +17,8 @@
           "128008",
           70.0
         ]
-      ]
+      ],
+      "cpnIngredients": "Boscalid 70%"
     },
     "352-834": {
       "cpnName": "Fontelis 1.67 SC",
@@ -25,7 +27,8 @@
           "090112",
           20.4
         ]
-      ]
+      ],
+      "cpnIngredients": "Penthiopyrad 20.4%"
     },
     "7969-186": {
       "cpnName": "Headline 2.09 EC/SC",
@@ -34,7 +37,8 @@
           "099100",
           23.6
         ]
-      ]
+      ],
+      "cpnIngredients": "Pyraclostrobin 23.6%"
     },
     "7969-311": {
       "cpnName": "Priaxor 4.17 SC",
@@ -47,7 +51,8 @@
           "138009",
           14.33
         ]
-      ]
+      ],
+      "cpnIngredients": "Fluxapyroxad 14.33% + Pyraclostrobin 28.58%"
     },
     "7969-199": {
       "cpnName": "Pristine 0.38 WG",
@@ -60,7 +65,8 @@
           "128008",
           25.2
         ]
-      ]
+      ],
+      "cpnIngredients": "Boscalid 25.2% + Pyraclostrobin 12.8%"
     },
     "7969-409": {
       "cpnName": "Veltyma 3.34 SC",
@@ -73,7 +79,8 @@
           "122000",
           17.56
         ]
-      ]
+      ],
+      "cpnIngredients": "Mefentrifluconazole 17.56% + Pyraclostrobin 17.56%"
     },
     "279-3642": {
       "cpnName": "Adastrio 4.0 SC",
@@ -90,7 +97,8 @@
           "138008",
           10.5
         ]
-      ]
+      ],
+      "cpnIngredients": "Azoxystrobin 15.7% + Fluindapyr 10.5% + Flutriafol 15.7%"
     },
     "10163-332": {
       "cpnName": "Affiance 1.5 SC",
@@ -103,7 +111,8 @@
           "128810",
           9.35
         ]
-      ]
+      ],
+      "cpnIngredients": "Azoxystrobin 9.35% + Tetraconazole 7.48%"
     },
     "352-883": {
       "cpnName": "Aproach Prima 2.34 SC",
@@ -116,7 +125,8 @@
           "129200",
           17.94
         ]
-      ]
+      ],
+      "cpnIngredients": "Cyproconazole 7.17% + Picoxystrobin 17.94%"
     },
     "264-1055": {
       "cpnName": "Delaro 325 SC",
@@ -129,7 +139,8 @@
           "129112",
           13.7
         ]
-      ]
+      ],
+      "cpnIngredients": "Prothioconazole 16.0% + Trifloxystrobin 13.7%"
     },
     "264-1207": {
       "cpnName": "Delaro Complete 3.83 SC",
@@ -146,7 +157,8 @@
           "129112",
           13.1
         ]
-      ]
+      ],
+      "cpnIngredients": "Fluopyram 10.9% + Prothioconazole 14.9% + Trifloxystrobin 13.1%"
     },
     "10163-397": {
       "cpnName": "Domark 230 ME, multiple generics",
@@ -155,7 +167,8 @@
           "120603",
           20.5
         ]
-      ]
+      ],
+      "cpnIngredients": "Tetraconazole 20.5%"
     },
     "264-752": {
       "cpnName": "Folicur 3.6 F, multiple generics",
@@ -164,7 +177,8 @@
           "128997",
           38.7
         ]
-      ]
+      ],
+      "cpnIngredients": "Tebuconazole 38.7%"
     },
     "70506-433": {
       "cpnName": "Fortix 3.22 SC",
@@ -177,7 +191,8 @@
           "128940",
           19.3
         ]
-      ]
+      ],
+      "cpnIngredients": "Fluoxastrobin 14.84% + Flutriafol 19.3%"
     },
     "7969-291": {
       "cpnName": "Headline AMP 1.68 SC",
@@ -190,7 +205,8 @@
           "125619",
           5.14
         ]
-      ]
+      ],
+      "cpnIngredients": "Metconazole 5.14% + Pyraclostrobin 13.64%"
     },
     "279-3603": {
       "cpnName": "Lucento 4.17 SC",
@@ -203,7 +219,8 @@
           "128940",
           26.47
         ]
-      ]
+      ],
+      "cpnIngredients": "Bixafen 15.55% + Flutriafol 26.47%"
     },
     "100-1605": {
       "cpnName": "Miravis Neo 2.5 SE",
@@ -220,7 +237,8 @@
           "128810",
           9.3
         ]
-      ]
+      ],
+      "cpnIngredients": "Azoxystrobin 9.3% + Propiconazole 11.6% + Pydiflumetofen 7.0%"
     },
     "279-3620": {
       "cpnName": "Preemptor 3.22 SC",
@@ -233,7 +251,8 @@
           "128940",
           19.3
         ]
-      ]
+      ],
+      "cpnIngredients": "Fluoxastrobin 14.84% + Flutriafol 19.3%"
     },
     "264-825": {
       "cpnName": "Proline 480 SC",
@@ -242,7 +261,8 @@
           "113961",
           41.0
         ]
-      ]
+      ],
+      "cpnIngredients": "Prothioconazole 41.0%"
     },
     "100-1324": {
       "cpnName": "Quilt Xcel 2.2 SE, multiple generics",
@@ -255,7 +275,8 @@
           "128810",
           13.5
         ]
-      ]
+      ],
+      "cpnIngredients": "Azoxystrobin 13.5% + Propiconazole 11.7%"
     },
     "7969-406": {
       "cpnName": "Revytek 3.33 SC",
@@ -272,7 +293,8 @@
           "138009",
           7.74
         ]
-      ]
+      ],
+      "cpnIngredients": "Fluxapyroxad 7.74% + Mefentrifluconazole 11.61% + Pyraclostrobin 15.49%"
     },
     "264-1093": {
       "cpnName": "Stratego YLD 4.18 SC",
@@ -285,7 +307,8 @@
           "129112",
           32.3
         ]
-      ]
+      ],
+      "cpnIngredients": "Prothioconazole 10.8% + Trifloxystrobin 32.3%"
     },
     "100-617": {
       "cpnName": "Tilt 3.6 EC, multiple generics",
@@ -294,7 +317,8 @@
           "122101",
           41.8
         ]
-      ]
+      ],
+      "cpnIngredients": "Propiconazole 41.8%"
     },
     "279-3596": {
       "cpnName": "Topguard EQ 4.29 SC",
@@ -307,7 +331,8 @@
           "128940",
           18.63
         ]
-      ]
+      ],
+      "cpnIngredients": "Azoxystrobin 25.30% + Flutriafol 18.63%"
     },
     "100-1613": {
       "cpnName": "Trivapro 2.21 SE",
@@ -324,7 +349,8 @@
           "128810",
           10.5
         ]
-      ]
+      ],
+      "cpnIngredients": "Azoxystrobin 10.5% + Benzovindiflupyr 2.9% + Propiconazole 11.9%"
     },
     "100-1226": {
       "cpnName": "Alto 100SL",
@@ -333,7 +359,8 @@
           "128993",
           8.9
         ]
-      ]
+      ],
+      "cpnIngredients": "Cyproconazole 8.9%"
     },
     "70506-396": {
       "cpnName": "Evito 480 SC",
@@ -342,7 +369,8 @@
           "028869",
           40.3
         ]
-      ]
+      ],
+      "cpnIngredients": "Fluoxastrobin 40.3%"
     },
     "59639-230": {
       "cpnName": "Excalia 2.84 SC",
@@ -351,7 +379,8 @@
           "090114",
           31.25
         ]
-      ]
+      ],
+      "cpnIngredients": "Inpyrfluxam 31.25%"
     },
     "100-1602": {
       "cpnName": "Miravis Top 1.67 SC",
@@ -364,7 +393,8 @@
           "128847",
           11.5
         ]
-      ]
+      ],
+      "cpnIngredients": "Difenoconazole 11.5% + Pydiflumetofen 6.9%"
     },
     "264-1084": {
       "cpnName": "Propulse 3.34 SC",
@@ -377,7 +407,8 @@
           "113961",
           17.4
         ]
-      ]
+      ],
+      "cpnIngredients": "Fluopyram 17.4% + Prothioconazole 17.4%"
     },
     "100-1313": {
       "cpnName": "Quadris Top 2.72 SC",
@@ -390,7 +421,8 @@
           "128847",
           11.4
         ]
-      ]
+      ],
+      "cpnIngredients": "Azoxystrobin 18.2% + Difenoconazole 11.4%"
     },
     "100-1554": {
       "cpnName": "Quadris Top SBX 3.76 SC",
@@ -403,7 +435,8 @@
           "128847",
           19.8
         ]
-      ]
+      ],
+      "cpnIngredients": "Azoxystrobin 19.8% + Difenoconazole 19.8%"
     },
     "100-1178": {
       "cpnName": "Quilt 1.66 SC, multiple generics",
@@ -416,7 +449,8 @@
           "128810",
           7.0
         ]
-      ]
+      ],
+      "cpnIngredients": "Azoxystrobin 7.0% + Propiconazole 11.7%"
     },
     "7969-503": {
       "cpnName": "Revylok 3.33 SC",
@@ -429,7 +463,8 @@
           "138009",
           8.68
         ]
-      ]
+      ],
+      "cpnIngredients": "Fluxapyroxad 8.68% + Mefentrifluconazole 26.04%"
     },
     "279-3557": {
       "cpnName": "Topguard 1.04 SC",
@@ -438,7 +473,8 @@
           "128940",
           11.8
         ]
-      ]
+      ],
+      "cpnIngredients": "Flutriafol 11.8%"
     },
     "7969-508": {
       "cpnName": "Zorina",
@@ -451,7 +487,8 @@
           "128008",
           18.0
         ]
-      ]
+      ],
+      "cpnIngredients": "Boscalid 18.00% + Mefentrifluconazole 9.00%"
     },
     "264-849": {
       "cpnName": "Absolute Maxx SC",
@@ -464,7 +501,8 @@
           "129112",
           22.63
         ]
-      ]
+      ],
+      "cpnIngredients": "Tebuconazole 22.63% + Trifloxystrobin 22.63%"
     },
     "7969-246": {
       "cpnName": "Caramba 0.75 SL",
@@ -473,7 +511,8 @@
           "125619",
           8.6
         ]
-      ]
+      ],
+      "cpnIngredients": "Metconazole 8.6%"
     },
     "100-1645": {
       "cpnName": "Miravis Ace SE",
@@ -486,7 +525,8 @@
           "122101",
           11.4
         ]
-      ]
+      ],
+      "cpnIngredients": "Propiconazole 11.4% + Pydiflumetofen 13.7%"
     },
     "7969-380": {
       "cpnName": "Nexicor EC",
@@ -503,7 +543,8 @@
           "138009",
           2.81
         ]
-      ]
+      ],
+      "cpnIngredients": "Fluxapyroxad 2.81% + Propiconazole 11.73% + Pyraclostrobin 18.76%"
     },
     "264-862": {
       "cpnName": "Prosaro 421 SC",
@@ -516,7 +557,8 @@
           "128997",
           19.0
         ]
-      ]
+      ],
+      "cpnIngredients": "Prothioconazole 19.0% + Tebuconazole 19.0%"
     },
     "264-1209": {
       "cpnName": "Prosaro Pro SC",
@@ -533,7 +575,8 @@
           "128997",
           8.7
         ]
-      ]
+      ],
+      "cpnIngredients": "Fluopyram 8.7% + Prothioconazole 17.39% + Tebuconazole 8.7%"
     },
     "7969-473": {
       "cpnName": "Sphaerex",
@@ -546,7 +589,8 @@
           "125619",
           10.91
         ]
-      ]
+      ],
+      "cpnIngredients": "Metconazole 10.91% + Prothioconazole 18.19%"
     }
   },
   "labels": {
