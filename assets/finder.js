@@ -10,13 +10,15 @@ function externalLink(url, label) {
   link.textContent = label; link.setAttribute('aria-label',label+' (opens in a new tab)');
   return link;
 }
-function chooseCrop(initialDisease) {
+function chooseCrop(initialDisease, previousDisease = '') {
+  const previousGroup = groupSelect.value;
   const crop = data.crops[cropSelect.value];
   const groups = [...new Set(crop.products.flatMap(p => p.frac.split(', ')))].sort((a,b) => a.localeCompare(b,'en',{numeric:true}));
   groupSelect.replaceChildren(new Option('All groups',''), ...groups.map(g => new Option(g,g)));
   diseaseSelect.replaceChildren(new Option('Product list only',''), ...Object.entries(crop.diseases).map(([id,name]) => new Option(name,id)));
-  diseaseSelect.value = initialDisease || '';
-  query.value = '';
+  const equivalent = Object.entries(crop.diseases).find(([,name])=>name===previousDisease);
+  diseaseSelect.value = initialDisease || equivalent?.[0] || '';
+  groupSelect.value = groups.includes(previousGroup) ? previousGroup : '';
   render();
 }
 function sourceLinks(crop, name, disease, diseaseId, term, group) {
@@ -32,8 +34,17 @@ function textCell(tag, value) {const cell = document.createElement(tag);cell.tex
 function render() {
   const name = cropSelect.value, crop = data.crops[name];
   const diseaseId = diseaseSelect.value, disease = crop.diseases[diseaseId], group = groupSelect.value;
-  const term = query.value.trim().toLowerCase();
-  const matches = crop.products.filter(p => (!group || p.frac.split(', ').includes(group)) && (p.name+' '+p.ingredients).toLowerCase().includes(term));
+  const term = query.value.trim();
+  const productMatches = wordMatcher(term);
+  const studyIds = selectedState && !byId('include-national').checked ? studyRegistrations(name,disease || '') : null;
+  byId('foliar-rating-option').hidden = !disease;
+  const matches = crop.products.filter(p => {
+    const code = p.ratings[diseaseId];
+    if (disease && (!code || (!byId('include-unrated').checked && ['U','NL'].includes(code)))) return false;
+    if (group && !p.frac.split(/,\s*/).includes(group)) return false;
+    if (term && !productMatches(searchWords(p.name+' '+p.ingredients))) return false;
+    return !studyIds || [...studyIds].some(id => matchesFormulation(id,p));
+  });
   sourceLinks(crop,name,disease,diseaseId,term,group);
   const selected=regState.selected.size;
   byId('field-compare').disabled=!selected;
@@ -44,8 +55,13 @@ function render() {
   byId('results-title').textContent = title;
   byId('count').textContent = matches.length+' of '+crop.products.length+' products';
   const results = byId('results');
+  if (studyIds && (!regState.data || !sources.reviewed)) {
+    const unavailable=sourceFailures.has('reviewed') || regState.loadFailed;
+    const message=unavailable ? 'State study links are unavailable. Include national CPN ratings to see products.' : 'Loading state study links…';
+    byId('count').textContent=message;results.replaceChildren();return;
+  }
   if (!matches.length) {
-    const empty = document.createElement('p');empty.className = 'empty';empty.textContent = 'No matches. Try a shorter product or ingredient name, or choose another FRAC group.';
+    const empty = document.createElement('p');empty.className = 'empty';empty.textContent = studyIds ? 'No products match these filters in the reviewed studies covering this state. Include national ratings or clear a filter to broaden the search.' : 'No products match the selected filters. Clear a filter or include unknown and unlisted ratings for this disease.';
     results.replaceChildren(empty);return;
   }
   const scroll = document.createElement('div');scroll.className='table-scroll';scroll.tabIndex=0;
@@ -196,13 +212,50 @@ document.querySelector('[role=tablist]').addEventListener('keydown',event => {
 cropSelect.replaceChildren(...Object.keys(data.crops).map(name=>new Option(name,name)));
 cropSelect.value='Soybean';
 byId('source-date').textContent='Online tables retrieved '+new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(data.retrieved+'T12:00:00Z'))+'.';
-cropSelect.addEventListener('change',()=>chooseCrop(''));diseaseSelect.addEventListener('change',render);groupSelect.addEventListener('change',render);query.addEventListener('input',render);
+cropSelect.addEventListener('change',()=>chooseCrop('',diseaseSelect.value ? diseaseSelect.selectedOptions[0].text : ''));diseaseSelect.addEventListener('change',render);groupSelect.addEventListener('change',render);query.addEventListener('input',render);
 const regState = {data:null,byId:new Map(),seed:new Set(),rows:[],selected:new Set(),page:0,perPage:25,siteIndex:[],searchIndex:[],pestIndex:[],siteMatches:null};
 const kinds = {Sec3:'Section 3',DP:'Distributor',SLN:'Section 24(c) special local need'};
 const number = n => n.toLocaleString('en-US');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const norm = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-const siteWords = value => norm(value).replace(/\bmaize\b/g,'corn').replace(/\bsoya\b/g,'soybean').replace(/ies\b/g,'y').replace(/[^a-z0-9]+/g,' ').trim();
+function searchWords(value) {
+  return norm(value).replace(/\bsoy[ -]beans?\b/g,'soybean').replace(/\b(?:soya|soy)\b/g,'soybean')
+    .replace(/\bmaize\b/g,'corn').replace(/\b(berr|cherr|strawberr|blueberr|blackberr|cranberr|fl|butterfl|whitefl)ies\b/g,'$1y')
+    .replace(/\b(potato|tomato|mosquito)es\b/g,'$1').replace(/(ch|sh|x)es\b/g,'$1')
+    .replace(/\b([a-z]{2,}?)s\b/g,(word,base)=>/(?:ss|us|is|ous|ies|gas)$/.test(word)?word:base)
+    .replace(/[^a-z0-9]+/g,' ').trim();
+}
+// Complete source words match at word boundaries. Partial words still allow typing ahead.
+function wordMatcher(value, vocabulary) {
+  const terms = searchWords(value).split(' ').filter(Boolean).map(word=>
+    ' '+word+(vocabulary?.has(word) ? ' ' : ''));
+  return text => {
+    const padded=' '+text+' ';
+    return terms.every(term=>padded.includes(term));
+  };
+}
+function pestNames(text) {
+  return text.split(/\s*·\s*|,\s*/).map(name=>name.trim()).filter(Boolean);
+}
+function buildPestIndex() {
+  const byName=new Map(), names=[], words=[], vocabulary=new Set();
+  const sets=regState.data.pests.map(text=>pestNames(text).map(name=>{
+    if (!byName.has(name)) {
+      byName.set(name,names.length);
+      names.push(name);
+      const tokens=searchWords(name);
+      words.push(tokens);
+      for (const token of tokens.split(' ')) vocabulary.add(token);
+    }
+    return byName.get(name);
+  }));
+  return {names,words,sets,vocabulary};
+}
+function registrationQuery(value) {
+  const cleaned=norm(value).replace(/^epa\s*(?:reg(?:istration)?\.?\s*)?(?:no\.?|number|#)?\s*/,'');
+  const m=/^(\d+)[\s–—-]+(\d+)(?:[\s–—-]+(\d+))?$/.exec(cleaned);
+  return m ? m.slice(1).filter(Boolean).map(n=>String(Number(n))).join('-') : '';
+}
 const labelCase = s => s.slice(0,1).toUpperCase()+s.slice(1).toLowerCase();
 const parent = p => p.kind==='DP' ? regState.byId.get(p.id.split('-').slice(0,2).join('-')) : null;
 const categories = p => p.kind==='DP' ? (parent(p)?.cats || []) : p.cats;
@@ -234,8 +287,10 @@ async function loadRegistry(){
     const missingSites=d.products.filter(p=>!d.siteSets[p.si].length&&!p.siteRaw).length;
     regState.missingSites=missingSites;updateDates();
     byId('missing-sites').textContent=number(missingSites)+' registrations have no site listed in the included files. Find them by name, ingredient, or EPA number. The seed tab includes both v2 and the original edition.';
-    regState.siteIndex=d.sites.map(siteWords);regState.pestIndex=d.pests.map(norm);
-    regState.searchIndex=d.products.map(p=>norm([p.id,p.name,p.aliases,p.company,...ingredients(p).map(([pc])=>pc+' '+d.chemical[pc])].join(' ')));
+    regState.siteIndex=d.sites.map(searchWords);
+    regState.siteVocabulary=new Set(regState.siteIndex.flatMap(s=>s.split(' ')));
+    regState.pestIndex=null;
+    regState.searchIndex=d.products.map(p=>searchWords([p.id,p.name,p.aliases,p.company,...ingredients(p).map(([pc])=>pc+' '+d.chemical[pc])].join(' ')));
     const cat=byId('category-query');
     const family=document.createElement('optgroup');family.label='Broad category searches';
     for(const [label,term] of [['Herbicides','herbicide'],['Insecticides','insecticide'],['Fungicides','fungicide'],['Fumigants','fumigant']])family.append(new Option(label,'family:'+term));
@@ -246,15 +301,28 @@ async function loadRegistry(){
     for(const t of d.meta.technologies)byId('tech-query').append(new Option(t,t));
     byId('tech-query').append(new Option('Technology not supplied','missing'));
     regSearch();render();
-  } catch(e) {byId('registry-count').textContent='The registration index could not open. '+(typeof DecompressionStream!=='function'?'Use a current browser to read the compressed index.':'Reload the page to retry the data download.');}
+  } catch(e) {regState.loadFailed=true;render();byId('registry-count').textContent='The registration index could not open. '+(typeof DecompressionStream!=='function'?'Use a current browser to read the compressed index.':'Reload the page to retry the data download.');}
 }
 
 function regSearch(){
   if(!regState.data)return;
-  const d=regState.data, site=siteWords(byId('site-query').value), parts=site.split(' ').filter(Boolean);
-  const product=norm(byId('product-query').value), cat=byId('category-query').value;
+  const d=regState.data, siteInput=byId('site-query').value, site=searchWords(siteInput);
+  const searchSite = wordMatcher(siteInput,regState.siteVocabulary);
+  const exactSite = siteInput.includes('(') && d.sites.includes(siteInput.trim().toUpperCase());
+  const productInput=byId('product-query').value.trim(), productMatch=wordMatcher(productInput);
+  const id=registrationQuery(productInput), exactId=regState.byId.has(id), cat=byId('category-query').value;
   const tech=byId('tech-query').value, kind=byId('kind-query').value, terms=pestTerms(byId('pest-query').value);
-  const siteHits=site ? regState.siteIndex.map(s=>parts.every(word=>s.includes(word))) : null;
+  const includeFederal=byId('include-federal').checked;
+  const siteHits=site ? regState.siteIndex.map((s,i)=>exactSite ? d.sites[i]===siteInput.trim().toUpperCase() : searchSite(s)) : null;
+  regState.rawSiteMatch = raw=>raw.split(/\s*·\s*|[;,\n]/).find(part=>
+    exactSite ? norm(part)===norm(siteInput) : searchSite(searchWords(part)));
+  let pestSets=null;
+  if (terms.length) {
+    const index=regState.pestIndex ||= buildPestIndex();
+    const tests=terms.map(term=>wordMatcher(term,index.vocabulary));
+    regState.pestHits=index.words.map(words=>tests.some(test=>test(words)));
+    pestSets=index.sets.map(set=>set.some(i=>regState.pestHits[i]));
+  } else regState.pestHits=null;
   const poolHits=siteHits ? d.siteSets.map(set=>set.some(i=>siteHits[i])) : null;
   regState.siteMatches=siteHits;
   const gap=byId('crop-gap');
@@ -267,13 +335,15 @@ function regSearch(){
   }
   const exactContext=queryContext();
   regState.rows=d.products.filter((p,i)=>{
+    if (selectedState && (p.kind==='SLN' ? p.id.slice(0,2)!==selectedState : !includeFederal)) return false;
     if(kind && p.kind!==kind)return false;
     if(tech && (tech==='missing' ? !!p.tech : p.tech!==tech))return false;
-    if(product && !regState.searchIndex[i].includes(product))return false;
-    if(terms.length && !terms.some(t=>regState.pestIndex[p.pe].includes(t))) {
+    if (id && (exactId ? p.id!==id : !p.id.startsWith(id))) return false;
+    if (!id && productInput && !productMatch(regState.searchIndex[i])) return false;
+    if(pestSets && !pestSets[p.pe]) {
       if (!reviewedLabel(p,exactContext)) return false;
     }
-    if(poolHits && !poolHits[p.si] && !(p.siteRaw && siteWords(p.siteRaw).includes(site)))return false;
+    if(poolHits && !poolHits[p.si] && !(p.siteRaw && regState.rawSiteMatch(p.siteRaw)))return false;
     if(!cat)return true;
     const cats=categories(p);
     if(cat==='missing')return !cats.length;
@@ -291,9 +361,7 @@ function matchedSites(p) {
   if (ids.length) return ids.slice(0,2).map(i=>d.sites[i]).join(' · ')+(ids.length>2?' · +'+number(ids.length-2)+' more':'');
   if (!p.siteRaw) return 'Not supplied';
   if (!hits) return 'See source site text';
-  const search=siteWords(byId('site-query').value);
-  const sections=p.siteRaw.split(/;| · |\n/);
-  const match=sections.find(section=>siteWords(section).includes(search)) || p.siteRaw;
+  const match=regState.rawSiteMatch(p.siteRaw) || p.siteRaw;
   const position=norm(match).indexOf(norm(byId('site-query').value));
   const start=Math.max(0,position-55);
   return (start?'…':'')+match.slice(start,start+230).trim()+(match.length>start+230?'…':'');
@@ -380,16 +448,20 @@ async function exportReg(rows,btn,filename){
   parts.push(header.map(csvCell).join(',')+'\r\n');
   try{
     for(let i=0;i<rows.length;i+=500){
-      parts.push(rows.slice(i,i+500).map(p=>[p.id,p.name,kinds[p.kind],p.company,catText(p),p.tech,ingredientText(p),basis(p),allSites(p),p.signal,({T:'Yes',F:'No'})[p.rup]||'Not supplied',productUrl(p),fullLabel(p),regState.data.meta.ppisDate,regState.data.meta.apprilCreated,...(isComparison?[ctx.crop,contextName(ctx),evidenceFor(p,ctx).text,evidenceFor(p,ctx).note,evidenceFor(p,ctx).link||'',selectedState,stateFact(p),reviewedLabel(p,ctx)?fullLabel(p)+'#page='+reviewedLabel(p,ctx).page:'',studyFor(ctx)?.programs.some(x=>x.registrations.includes(p.id))?studyFor(ctx).url:'']:[])].map(csvCell).join(',')).join('\r\n')+'\r\n');
+      parts.push(rows.slice(i,i+500).map(p=>[p.id,p.name,kinds[p.kind],p.company,catText(p),p.tech,ingredientText(p),basis(p),allSites(p),p.signal,({T:'Yes',F:'No'})[p.rup]||'Not supplied',productUrl(p),fullLabel(p),regState.data.meta.ppisDate,regState.data.meta.apprilCreated,...(isComparison?[ctx.crop,contextName(ctx),evidenceFor(p,ctx).text,evidenceFor(p,ctx).note,evidenceFor(p,ctx).link||'',selectedState,stateFact(p),reviewedLabel(p,ctx)?fullLabel(p)+'#page='+reviewedLabel(p,ctx).page:'',studyUrls(ctx,p)]:[])].map(csvCell).join(',')).join('\r\n')+'\r\n');
       if(i%5000===0)await new Promise(resolve=>setTimeout(resolve,0));
     }
     const url=URL.createObjectURL(new Blob(parts,{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }finally{btn.textContent=originalTitle;btn.disabled=btn.id==='export-reg' && !regState.rows.length;}
 }
-let regTimer;
-for(const id of ['site-query','product-query','pest-query'])byId(id).addEventListener('input',()=>{clearTimeout(regTimer);regTimer=setTimeout(regSearch,110);});
-for(const id of ['category-query','tech-query','kind-query'])byId(id).addEventListener('change',regSearch);
-byId('clear-all').onclick=()=>{clearTimeout(regTimer);for(const id of ['site-query','product-query','pest-query','category-query','tech-query','kind-query'])byId(id).value='';regSearch();byId('site-query').focus();};
+for(const id of ['site-query','product-query','pest-query']) byId(id).addEventListener('input',regSearch);
+for(const id of ['category-query','tech-query','kind-query','include-federal']) byId(id).addEventListener('change',regSearch);
+byId('clear-all').onclick=()=>{
+  for (const id of ['site-query','product-query','pest-query','category-query','tech-query','kind-query']) byId(id).value='';
+  byId('include-federal').checked=false;
+  setState('');
+  byId('site-query').focus();
+};
 byId('registry-list').addEventListener('click',e=>{const b=e.target.closest('[data-product-id]');if(b)showRecord(b.dataset.productId);});
 byId('registry-list').addEventListener('change',e=>{if(e.target.dataset.compareId&&!setCompare(e.target.dataset.compareId,e.target.checked))e.target.checked=false;});
 byId('prev-reg').onclick=()=>{regState.page--;renderRegPage();};byId('next-reg').onclick=()=>{regState.page++;renderRegPage();};
@@ -425,25 +497,41 @@ let selectedState = '', researchPage = 0, comparisonContext = null;
 const sourceFailures = new Set();
 
 async function loadEvidenceData() {
-  await Promise.all(Object.entries(sourceFiles).map(async ([key, file]) => {
-    try {
-      const embedded = byId('embedded-' + key);
-      sources[key] = embedded ? JSON.parse(embedded.textContent) : await (await getSiteFile('data/' + file + '.json')).json();
-    } catch { sourceFailures.add(key); }
-  }));
-  for (const select of document.querySelectorAll('[data-state]')) {
-    for (const [code,name] of Object.entries(sources.extension?.states || {}).sort((a,b)=>a[1].localeCompare(b[1]))) {
-      select.append(new Option(name,code));
-    }
-    select.addEventListener('change', () => setState(select.value));
+  const stateSelects=document.querySelectorAll('[data-state]');
+  for(const select of stateSelects) {
+    select.disabled=true;
+    select.addEventListener('change',()=>setState(select.value));
   }
-  setState(selectedState);
-  if (regState.data) regSearch();
-  updateDates();
+  await Promise.all(Object.entries(sourceFiles).map(async ([key,file])=>{
+    try {
+      const embedded=byId('embedded-'+key);
+      sources[key]=embedded ? JSON.parse(embedded.textContent) : await (await getSiteFile('data/'+file+'.json')).json();
+    } catch { sourceFailures.add(key); }
+    if (key==='extension') {
+      const states=Object.entries(sources.extension?.states || {}).sort((a,b)=>a[1].localeCompare(b[1]));
+      for (const select of stateSelects) {
+        for (const [code,name] of states) select.append(new Option(name,code));
+        select.disabled=!states.length;
+        if (!states.length) select.options[0].text='State list unavailable';
+      }
+    }
+    if (key==='status') {updateDates();return;}
+    renderResearch();
+    if (key==='reviewed') {
+      render();
+      if (regState.data) regSearch();
+    }
+  }));
 }
 function setState(code) {
   selectedState = code;
+  byId('catalog-state-options').hidden=!code;
+  byId('foliar-state-options').hidden=!code;
   document.querySelectorAll('[data-state]').forEach(select => {select.value=code;});
+  if (!code) {
+    byId('include-federal').checked=false;
+    byId('include-national').checked=false;
+  }
   const d=sources.extension;
   const links=[];
   if (code && d) {
@@ -455,7 +543,7 @@ function setState(code) {
   researchPage=0;
   renderResearch();
   render();
-  if (regState.data) renderRegPage();
+  if (regState.data) regSearch();
 }
 function updateDates() {
   const meta=regState.data?.meta;
@@ -475,15 +563,15 @@ const pestSynonyms = {
   'frogeye leaf spot':['frogeye leaf spot','cercospora sojina']
 };
 function pestTerms(input) {
-  const term=norm(input);
+  const term=searchWords(input);
   if (!term) return [];
-  return Object.values(pestSynonyms).find(words=>words.includes(term)) || [term];
+  return Object.values(pestSynonyms).find(words=>words.some(word=>searchWords(word)===term)) || [term];
 }
 function queryContext() {
-  const site=siteWords(byId('site-query').value);
+  const site=searchWords(byId('site-query').value);
   const crop=Object.keys(data.crops).find(c=>[norm(c),norm(c)+'s'].includes(site)) || '';
   const terms=pestTerms(byId('pest-query').value);
-  const disease=crop && Object.entries(data.crops[crop].diseases).find(([,name])=>terms.includes(norm(name)))?.[0];
+  const disease=crop && Object.entries(data.crops[crop].diseases).find(([,name])=>terms.some(term=>searchWords(term)===searchWords(name)))?.[0];
   return {crop,disease:disease || ''};
 }
 function contextName(ctx) {return data.crops[ctx.crop]?.diseases[ctx.disease] || '';}
@@ -517,26 +605,49 @@ function labelEvidence(p,ctx) {
 }
 function resultsBasis(p) {
   const terms=pestTerms(byId('pest-query').value);
-  const pest=terms.length ? regState.data.pests[p.pe].split(/ · |,\s*/).filter(x=>terms.some(t=>norm(x).includes(t))).slice(0,2).join(' · ') : '';
+  const index=regState.pestIndex;
+  const pest=regState.pestHits ? index.sets[p.pe].filter(i=>regState.pestHits[i]).slice(0,2).map(i=>index.names[i]).join(' · ') : '';
   const parts=[];
   if (pest) parts.push('EPA pest index: '+esc(pest));
   if (regState.siteMatches && terms.length) parts.push(labelEvidence(p,queryContext()));
   if (selectedState) parts.push(esc(stateFact(p)));
   return parts.length?'<span class="match-note">'+parts.join('<br>')+'</span>':'';
 }
-function studyFor(ctx) {return ctx.crop==='Soybean' && contextName(ctx)==='White mold' ? sources.reviewed?.study : null;}
+function pooledStudy(crop,disease) {
+  const study=sources.reviewed?.study;
+  return study && crop==='Soybean' && (!disease || disease==='White mold') &&
+    (!selectedState || study.states.includes(selectedState)) ? study : null;
+}
+function localStudies(crop,disease) {
+  return (sources.reviewed?.localTrials || []).filter(trial=>trial.crop===crop &&
+    (!disease || !trial.disease || disease===trial.disease) && (!selectedState || trial.states.includes(selectedState)));
+}
+function productStudies(ctx,p) {
+  const disease=contextName(ctx);
+  const study=pooledStudy(ctx.crop,disease);
+  const formulation=!p || linkedProduct(p);
+  const programs=p && study && formulation ? study.programs.filter(m=>m.registrations.includes(p.id)) : [];
+  const local=localStudies(ctx.crop,disease).filter(t=>!p || (formulation && t.ids.includes(p.id)));
+  return {study:!p || programs.length ? study : null,programs,local};
+}
+function studyUrls(ctx,p) {
+  const {study,local}=productStudies(ctx,p);
+  return [study,...local].filter(Boolean).map(s=>s.url).join(' · ');
+}
+function studyRegistrations(crop,disease) {
+  const ids=new Set(), study=pooledStudy(crop,disease);
+  if (study) for (const program of study.programs) for (const id of program.registrations) ids.add(id);
+  for (const trial of localStudies(crop,disease)) for (const id of trial.ids) ids.add(id);
+  return ids;
+}
 function studiesMarkup(ctx,p) {
-  const study=studyFor(ctx);
-  if (!sources.reviewed) return '';
-  const reg=p?.id;
-  const measures=reg && study ? study.programs.filter(x=>x.registrations.includes(reg) && linkedProduct(p)) : [];
+  const {study,programs,local}=productStudies(ctx,p);
   const lines=[];
-  if (study && (!p || measures.length)) {
+  if (study) {
     lines.push(linkMarkup(study.url,study.title)+' · '+esc(study.years)+' · '+study.siteYears+' site-years across '+study.states.join(', ')+'. Pooled findings across study states.');
-    for (const m of measures) lines.push(esc(m.name)+' · estimated yield difference '+esc(m.yieldDelta)+' bu/ac and disease index difference '+esc(m.dixDelta)+' points versus untreated plots. See Table 3 for the treatment program and uncertainty.');
+    for (const m of programs) lines.push(esc(m.name)+' · estimated yield difference '+esc(m.yieldDelta)+' bu/ac and disease index difference '+esc(m.dixDelta)+' points versus untreated plots. See Table 3 for the treatment program and uncertainty.');
   }
-  for (const trial of sources.reviewed.localTrials) {
-    if (trial.crop!==ctx.crop || (trial.disease && trial.disease!==contextName(ctx)) || (selectedState && !trial.states.includes(selectedState)) || (reg && (!trial.ids.includes(reg) || !linkedProduct(p)))) continue;
+  for (const trial of local) {
     lines.push(linkMarkup(trial.url,trial.name)+' · '+esc(trial.location)+' · '+esc(trial.years)+'. '+esc(trial.summary||''));
   }
   return lines.length?'<ul class="study-facts">'+lines.map(l=>'<li>'+l+'</li>').join('')+'</ul>':'';
@@ -568,11 +679,12 @@ function wireComparison() {
   crop.onchange=()=>refresh(crop.id);
   disease.onchange=()=>refresh(disease.id);
 }
+function matchesFormulation(id,product) {
+  const row=regState.byId.get(id), reviewed=sources.reviewed?.matches[id];
+  return row && reviewed && linkedProduct(row)===product.name && norm(product.ingredients)===norm(reviewed.cpnIngredients);
+}
 function fieldSelectionButton(product) {
-  const reg=regState.data && Object.keys(sources.reviewed?.matches||{}).find(id=>{
-    const r=regState.byId.get(id);
-    return r && linkedProduct(r)===product.name && norm(product.ingredients)===norm(sources.reviewed.matches[id].cpnIngredients);
-  });
+  const reg=Object.keys(sources.reviewed?.matches || {}).find(id=>matchesFormulation(id,product));
   if (!reg) return null;
   const b=document.createElement('button');
   b.type='button';b.className='field-toggle';b.dataset.fieldId=reg;
@@ -608,7 +720,7 @@ function researchCollection(kind, match, regionPattern) {
     const journal=t.journals[kind];
     source=linkMarkup(journal.publisher,journal.name)+' · Crossref publication metadata checked '+esc(t.checked);
     scope='Years are publication years. State filtering matches an explicit state name in a title. Select all regions to search every title, including international publications. Read the paper for the site, trial year and results.';
-    items=journal.items.filter(([title])=>(!selectedState || regionPattern?.test(title)) && match(title))
+    items=journal.items.filter(([title])=>(!selectedState || regionPattern?.(title)) && match(title))
       .map(([title,year,doi])=>[title,'https://doi.org/'+doi,'Published '+year+' · '+journal.name]);
   } else if (kind==='studies' && review) {
     source='Reviewed field evidence · linked reports include trial years and locations';
@@ -623,14 +735,18 @@ function researchCollection(kind, match, regionPattern) {
 function renderResearch() {
   const select=byId('research-type');
   const all=select.value==='all';
-  const words=norm(byId('research-query').value).split(/\s+/).filter(Boolean);
-  const match=text=>words.every(word=>norm(text).includes(word));
+  const matches=wordMatcher(byId('research-query').value);
+  const match=byId('research-query').value.trim() ? text=>matches(searchWords(text)) : ()=>true;
   const region=sources.extension?.states[selectedState];
   const outside=new URL('https://extension.org/search_gcse/');
   const outsideQuery=[byId('research-query').value.trim(),region].filter(Boolean).join(' ');
   if (outsideQuery) outside.searchParams.set('q',outsideQuery);
   byId('extension-web-search').href=outside.href;
-  const regionPattern=region ? new RegExp('\\b'+region+'\\b','i') : null;
+  const regionPattern=region ? title=>{
+    const disambiguated = selectedState==='VA' ? title.replace(/west virginia/gi,'') :
+      selectedState==='WA' ? title.replace(/washington,?\s+(?:d\.?\s*c\.?|district of columbia)\b/gi,'') : title;
+    return (' '+norm(disambiguated).replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+norm(region).replace(/[^a-z0-9]+/g,' ')+' ');
+  } : null;
   const options=[...select.options].filter(option=>option.value!=='all' && (all || option.selected));
   const groups=options.map(option=>({...researchCollection(option.value,match,regionPattern),option}));
   let items=groups[0]?.items || [];
@@ -658,13 +774,24 @@ function renderResearch() {
     const {source,scope}=groups[0];
     byId('research-coverage').innerHTML=source+(scope?' '+esc(scope):'');
   }
-  byId('research-count').textContent=number(items.length)+(items.length===1?' matching record':' matching records');
+  const loading=groups.some(group=>!group.source && group.scope.startsWith('Loading'));
+  byId('research-count').textContent=!items.length && loading ? 'Searching the source collections…' :
+    number(items.length)+(items.length===1?' matching record':' matching records');
   const pages=Math.max(1,Math.ceil(items.length/15));
   researchPage=Math.min(researchPage,pages-1);
-  byId('research-items').innerHTML=items.length?'<ul class="research-list">'+items.slice(15*researchPage,15*(researchPage+1)).map(([title,url,info])=>'<li>'+linkMarkup(url,title)+'<span class="reg-small">'+esc(info)+'</span></li>').join('')+'</ul>':'<p>No matching indexed records. Try a broader location or another source collection.</p>';
+  byId('research-items').innerHTML=items.length?'<ul class="research-list">'+items.slice(15*researchPage,15*(researchPage+1)).map(([title,url,info])=>'<li>'+linkMarkup(url,title)+'<span class="reg-small">'+esc(info)+'</span></li>').join('')+'</ul>':loading ? '' : '<p>No matching indexed records. Try a broader location or another source collection.</p>';
   byId('research-page').textContent=items.length?'Page '+(researchPage+1)+' of '+pages:'';
   byId('research-prev').disabled=researchPage===0;byId('research-next').disabled=researchPage+1>=pages;
 }
+byId('clear-research').onclick=()=>{
+  byId('research-query').value='';byId('research-type').value='all';setState('');byId('research-query').focus();
+};
+byId('include-national').onchange=byId('include-unrated').onchange=render;
+byId('clear-foliar').onclick=()=>{
+  cropSelect.value='Soybean'; groupSelect.value=''; query.value='';
+  byId('include-unrated').checked=byId('include-national').checked=false;
+  chooseCrop('');setState('');cropSelect.focus();
+};
 byId('research-query').oninput=byId('research-type').onchange=()=>{researchPage=0;renderResearch();};
 byId('research-prev').onclick=()=>{researchPage--;renderResearch();};
 byId('research-next').onclick=()=>{researchPage++;renderResearch();};

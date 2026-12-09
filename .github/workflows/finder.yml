@@ -74,6 +74,17 @@ jobs:
       - run: |
           python scripts/validate.py
           python scripts/package_site.py public
+      - name: Check browser filters on the packaged site
+        if: github.event_name == 'push'
+        run: |
+          test_deps="$RUNNER_TEMP/finder-test"
+          npm install --prefix "$test_deps" --no-package-lock --no-save playwright@1.62.1
+          "$test_deps/node_modules/.bin/playwright" install --with-deps chromium
+          python -m http.server 8000 --bind 127.0.0.1 --directory public > "$RUNNER_TEMP/finder-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl -fsS --retry-connrefused --retry 5 --retry-delay 1 http://127.0.0.1:8000/ -o /dev/null
+          NODE_PATH="$test_deps/node_modules" node tests/filters.cjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public

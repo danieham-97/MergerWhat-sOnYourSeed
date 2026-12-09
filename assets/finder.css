@@ -163,3 +163,7 @@ input[type=checkbox] {accent-color: var(--forest)}
 .field-toggle {font:inherit;font-size:.8rem;color:var(--pine);background:white;border:1px solid var(--rule);border-radius:5px;padding:3px 7px}
 .field-toggle[aria-pressed=true] {background:var(--pine);color:white}
 @media(max-width:700px){.research-controls,.evidence-pickers{grid-template-columns:1fr}}
+
+.filter-options {display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:8px 0}
+label.check-filter {display:flex; align-items:flex-start; gap:8px; font-weight:normal; margin:9px 0}
+label.check-filter input[type="checkbox"] {display:inline-block; width:18px; height:18px; min-height:18px; flex:0 0 18px; margin:2px 0 0}
